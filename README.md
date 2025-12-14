@@ -1,1 +1,1 @@
-# TTNT_projects
+# TinyML_ESP32
