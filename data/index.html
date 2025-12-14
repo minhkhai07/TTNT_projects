@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mở cửa - HCMUT</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(135deg, #0033A0 0%, #0055CC 100%);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+    color: #fff;
+  }
+
+  .card {
+    background: #ffffff;
+    border-radius: 32px;
+    padding: 48px 40px;
+    width: 90%;
+    max-width: 480px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, #0033A0, #00AEEF);
+  }
+
+  .logo { width: 150px; margin-bottom: 12px; }
+  h1 { color: #0033A0; font-size: 2.6em; margin: 8px 0 4px; font-weight: 800; letter-spacing: -1px; }
+  .subtitle { color: #444; font-size: 1.15em; margin-bottom: 28px; line-height: 1.4; }
+  .campus { width: 100%; border-radius: 18px; margin: 32px 0; box-shadow: 0 10px 25px rgba(0,0,0,0.18); }
+
+  .status {
+    font-size: 1.4em; font-weight: 600; color: #0033A0;
+    margin: 24px 0; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+
+  input {
+    width: 100%; padding: 18px 20px; margin: 12px 0;
+    border: 2.5px solid #ddd; border-radius: 16px; font-size: 17px;
+    transition: all 0.3s ease; box-sizing: border-box;
+  }
+  input:focus { outline: none; border-color: #0033A0; box-shadow: 0 0 0 5px rgba(0,51,160,0.2); }
+
+  button {
+    width: 100%; padding: 20px; margin: 20px 0 8px;
+    background: #0033A0; color: white; border: none; border-radius: 16px;
+    font-size: 21px; font-weight: 700; cursor: pointer;
+    transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(0,51,160,0.4);
+  }
+  button:hover { background: #002266; transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,51,160,0.5); }
+
+  /* Danh sách lịch sử mở cửa */
+  .history {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px dashed #ddd;
+  }
+  .history h3 {
+    margin: 0 0 16px;
+    color: #0033A0;
+    font-size: 1.3em;
+  }
+  .history-list {
+    max-height: 240px;
+    overflow-y: auto;
+    text-align: left;
+    font-size: 0.95em;
+    color: #444;
+  }
+  .history-item {
+    padding: 10px 12px;
+    background: #f8f9ff;
+    border-radius: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .history-item strong { color: #0033A0; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+    background: #0033A0; color: white; padding: 14px 32px;
+    border-radius: 50px; font-size: 1.1em; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3); z-index: 1000;
+    opacity: 0; visibility: hidden;
+    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  }
+  .toast.show { opacity: 1; visibility: visible; bottom: 60px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <img src="/logo_hcmut.png" alt="Logo Bách Khoa" class="logo">
+  <h1>MỞ CỬA PHÒNG</h1>
+  <p class="subtitle">Đại học Quốc gia TP.HCM<br><strong>Đại học Bách Khoa</strong></p>
+  <img src="/campus_hcmut.jpg" alt="Campus" class="campus">
+  
+  <div class="status" id="s">Sẵn sàng</div>
+
+  <form id="f">
+    <input type="email" placeholder="Email sinh viên / cán bộ" required>
+    <input type="text" placeholder="MSSV / Mã cán bộ" required>
+    <button type="submit">MỞ CỬA</button>
+  </form>
+
+  <!-- Lịch sử mở cửa -->
+  <div class="history">
+    <h3>Lịch sử mở cửa hôm nay</h3>
+    <div class="history-list" id="historyList">
+      <!-- Các mục sẽ được thêm bằng JS -->
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Đã mở cửa thành công!</div>
+
+<script>
+  const statusEl = document.getElementById('s');
+  const toastEl = document.getElementById('toast');
+  const historyList = document.getElementById('historyList');
+
+  function addToHistory(id, email, time) {
+  const div = document.createElement('div');
+  div.className = 'history-item';
+  div.innerHTML = `<span><strong>${id}</strong> (${email})</span><small>${time}</small>`;
+  historyList.prepend(div); // thêm đầu danh sách
+  // giữ tối đa 20 mục
+  while (historyList.childNodes.length > 20)
+    historyList.removeChild(historyList.lastChild);
+  }
+
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 3500);
+  }
+
+  // WebSocket
+  try {
+    const ws = new WebSocket('ws://' + location.hostname + '/ws');
+    ws.onmessage = e => {
+      try {
+        const d = JSON.parse(e.data);
+        if (d.type === 'open') {
+          addToHistory(d.id, d.email, d.time);
+          statusEl.innerHTML = `Đã mở cho <b>${d.id}</b>`;
+          showToast(`Đã mở cửa cho ${d.id}`);
+        }
+      } catch {}
+    };
+  } catch {}
+
+  // Form submit
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const email = e.target[0].value.trim();
+    const id = e.target[1].value.trim();
+
+    try {
+      const res = await fetch('/open', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ email, id })
+      });
+
+      if (res.ok) {
+        statusEl.innerHTML = `Đã mở cho <b>${id}</b>`;
+        showToast(`Đã mở cửa cho ${id}`);
+        e.target.reset();
+      }
+    } catch {
+      showToast('Lỗi kết nối, thử lại nhé!');
+    }
+  };
+</script>
+</body>
+</html>
