@@ -1,0 +1,7 @@
+adafruit/Adafruit NeoPixel@^1.15.1
+PubSubClient
+tanakamasayuki/TensorFlowLite_ESP32@1.0.0
+https://github.com/me-no-dev/ESPAsyncWebServer.git
+adafruit/DHT sensor library@^1.4.6
+DHT20
+LCD
